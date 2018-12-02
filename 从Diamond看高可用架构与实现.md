@@ -131,7 +131,8 @@ MySql，存储配置数据，且MySql本身做了主备，一旦Master故障马�
 
 源码我们可看ConfigService，在数据写入某台服务器之后会执行notifyConfigInfoChange方法：
 
-``
+
+```
 public void notifyConfigInfoChange(String dataId, String group) {
     Enumeration<?> enu = nodeProperties.propertyNames();
     while (enu.hasMoreElements()) {
@@ -144,6 +145,8 @@ public void notifyConfigInfoChange(String dataId, String group) {
         log.info("通知节点" + address + "分组信息改变：" + result);
     }
 }
+```
+
 即拿到所有集群地址，除开自己外，挨个发送HTTP请求，告知group+dataId数据发生了变更。
 
  
@@ -160,7 +163,7 @@ Diamond客户端容灾
 这么画是因为客户端一定是先从本地容灾目录中读取数据，然后到底是才Diamond服务端还是本地缓存中获取数据的顺序是可选的，可通过com.taobao.diamond.common.Constants进行配置。先读取Diamond服务端那么保证的是数据一定是最新的，读取成功把数据写入本地缓存目录；先读取本地缓存那么保证的是速度（省略了一次请求），但是数据可能会有短暂延迟，默认顺序是先读取的Diamond服务端。
 
 以默认读取顺序为例，代码实现在DiamondEnv类中：
-
+```
 private String getConfigInner(String tenant, String dataId, String group, long timeoutMs) throws DiamondException {
 	group = null2defaultGroup(group);
 	ParamUtils.checkKeyParam(dataId, group);
@@ -191,6 +194,7 @@ private String getConfigInner(String tenant, String dataId, String group, long t
 			tenant, ContentUtils.truncateContent(content));
 	return LocalConfigInfoProcessor.getSnapshot(this, dataId, group, tenant);
 }
+```
 无论如何一定会先读取本地容灾目录，但是这个目录一般情况下一定是空的，在这种情况下依然读取一次的原因还是为了保障高可用性。当Diamond服务端不可用，本地缓存本删除的情况下那么任何请求都无法获取配置数据，此时有了容灾目录，可以通过手动往容灾目录中放置文件的方式来保证请求一定能够读取到配置数据。
 
 总结起来，即客户端有三层配置获取方式：
