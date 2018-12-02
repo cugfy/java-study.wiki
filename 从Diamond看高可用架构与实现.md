@@ -199,10 +199,12 @@ private String getConfigInner(String tenant, String dataId, String group, long t
 
 总结起来，即客户端有三层配置获取方式：
 
-容灾目录获取配置
-Diamond服务端获取配置
-本地缓存目录获取配置
+-容灾目录获取配置
+-Diamond服务端获取配置
+-本地缓存目录获取配置
 Diamond服务端获取配置的方式比较简单，上面介绍过了数据库做了主备，实际上服务端也做了本地文件的读取，这样最终用一张图总结起来整个Diamond的容灾机制就是：
+
+![](https://github.com/cugfy/java-study/blob/master/diamond%E5%AE%B9%E7%81%BE.png)
 
 Diamond容灾
 
