@@ -167,7 +167,6 @@ private String getConfigInner(String tenant, String dataId, String group, long t
 	if (MockServer.isTestMode()) {
 		return MockServer.getConfigInfo(dataId, group, this);
 	}
-
 	// 优先使用本地配置
 	String content = LocalConfigInfoProcessor.getFailover(this, dataId, group, tenant);
 	if (content != null) {
