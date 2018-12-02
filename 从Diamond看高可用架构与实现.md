@@ -6,17 +6,13 @@
 分区容错性P，除非是整个网络都故障，否则在分区发生故障的情况下仍然需要保证对外提供的服务满足一致性和可用性。
 这三个基本要求，至多只能满足两项：
 
+![](https://github.com/cugfy/java-study/blob/master/CAP.jpg)
+
 CAP
 
 各种中间件的设计都基于自身特点都在三者之间进行权衡而进行选择，但是无论如何抉择可用性A是一定要的，试想一个不可用或者低可用性的系统如何给用户使用？这意味着用户用着用着可能就会获取不到数据，这是无法容忍的，因此分布式系统都是基于CA或者基于AP进行选择，而基于AP的系统又占了绝大多数。
 
-Diamond作为阿里内部广泛使用的配置中心，选择了AP而部分牺牲了C，带着问题去学习Diamond，通过对源码的阅读与思考，总结一下Diamond是如何部分牺牲一致性而满足了可用性与分区容错性的。
-
-目前阿里内部Diamond-Server的版本是4.1.0，不过这里分析的代码版本基于对外开源的最后一个版本2.0.5.4.bbg-SNAPSHOT，选择这个版本的理由是：看源码不是深耕每个细节，主要是思考其背后的设计意图而让自己有更多的进步，2.0.5.4.bbg-SNAPSHOT的版本足够简单但是已经能表达出Dimamond的整体思想了，更往后的版本随着功能的不断增加代码越来越复杂反而不利于理解。
-
-Github地址为：https://github.com/takeseem/diamond.git。
-
- 
+Diamond作为阿里内部广泛使用的配置中心，选择了AP而部分牺牲了C，带着问题去学习Diamond，通过对源码的阅读与思考，总结一下Diamond是如何部分牺牲一致性而满足了可用性与分区容错性的。 
 
 对于AP的理解及面临的问题
 既然Diamond是牺牲了部分的一致性换来了可用性+分区容错性，可用性、分区容错性感觉是两个会混淆的感念，那首先说一下我对可用性和分区容错性的理解：
@@ -27,6 +23,8 @@ Github地址为：https://github.com/takeseem/diamond.git。
 
 当可用性+分区容错性都满足时，综合起来我认为这个系统是一个具备高可用性的系统，那么一个高可用的系统会面临哪些问题，用图表示一下个人理解：
 
+![](https://github.com/cugfy/java-study/blob/master/%E9%AB%98%E5%8F%AF%E7%94%A8%E9%9D%A2%E4%B8%B4%E7%9A%84%E9%97%AE%E9%A2%98.jpg)
+
 高可用面临的问题
 
 接下来分析一下Diamond是如何满足系统高可用性的。
@@ -36,7 +34,7 @@ Github地址为：https://github.com/takeseem/diamond.git。
 高可用解决方案----NIO多路复用
 假设有1000个请求同时向服务器获取数据，按照传统BIO的解决方案，应该是：
 
-BIO
+![](https://github.com/cugfy/java-study/blob/master/BIO.png)
 
 即一条线程对应一个Socket，线程必须等待Socket数据传输完毕才能够处理数据，这样一来处理1000个并发的话：
 
@@ -49,7 +47,7 @@ BIO
 
 改用NIO的方案之后，线程模型变为：
 
-NIO
+![](https://github.com/cugfy/java-study/blob/master/NIO.png)
 
 即线程不再一对一管Socket是否就绪了，而是有一个专门的线程去负责监听Socket就绪事件，只有就绪Socket中的数据才会被交给线程去进行处理，这样可以大大地提升请求处理效率，让少量线程满足更高的并发。目前主流的中间件几乎都使用的是NIO的模型，例如Redis、Tomcat（Tomcat6之后支持）、Jetty、dubbo等等。
 
@@ -60,15 +58,15 @@ NIO
 高可用解决方案----轻量级、减少外部依赖
 假设有中间件1、中间件2，它们的架构分别为：
 
-中间件1，多模块依赖
+![](https://github.com/cugfy/java-study/blob/master/%E9%AB%98%E5%8F%AF%E7%94%A8%E4%BE%9D%E8%B5%96.jpg)
 
-中间件2，少模块依赖
+![](https://github.com/cugfy/java-study/blob/master/%E5%B0%91%E4%BE%9D%E8%B5%96.jpg)
 
 在中间件1、中间件2提供差不多功能的情况下，哪种方案是更好的方案？我认为中间件2会是更好的选择，因为它依赖的外部模块更少，更少的依赖意味着外部组件故障导致的服务不可用的概率越低。
 
 接着看一下Diamond整体的架构设计：
 
-Diamond整体架构设计
+![](https://github.com/cugfy/java-study/blob/master/diamond%E6%9E%B6%E6%9E%84%E5%9B%BE.png)
 
 从图上看，Diamond本身只依赖两个外部组件：
 
@@ -100,6 +98,8 @@ MySql，存储配置数据，且MySql本身做了主备，一旦Master故障马�
 按照我的理解，虽然同城机房全部发生故障是极端情况、小概率事件，但是一旦发生了就会导致服务全部不可用，这是无法容忍的。因此有能力的还是做异地多活，虽然会失去部分的一致性但是换来的是高可用，只要保证业务上那些一致性强的数据不要使用Diamond即可。
 
 看一下Diamond在集群部署上是怎么做的：
+
+![](https://github.com/cugfy/java-study/blob/master/diamond%E9%9B%86%E7%BE%A4%E9%83%A8%E7%BD%B2.png)
 
 多活架构
 
