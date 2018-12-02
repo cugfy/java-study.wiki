@@ -216,16 +216,6 @@ Diamond容灾
 API限流，通常有两种做法：
 
 按照一定规则例如账号、IP等在Nginx层面进行限流
-服务端限流，常用的限流算法有漏桶算法与令牌桶算法，像令牌桶算法Guava里面的RateLimiter提供了现成的实现
-Diamond的限流文档可参考http://mw.alibaba-inc.com/products/diamondserver/_book/limit.html?spm=a1zco.8292286.0.0.bQeJl7，总结起来Diamond的限流是基于Nginx的limit_req模块的，限流Key为IP+URL+DataId+Group，限流的粒度到了每一个IP的每一个最小配置。具体限流指标为：
-
-Diamond限流
+服务端限流，常用的限流算法有漏桶算法与令牌桶算法，像令牌桶算法Guava里面的RateLimiter提供了现成的实现，总结起来Diamond的限流是基于Nginx的limit_req模块的，限流Key为IP+URL+DataId+Group，限流的粒度到了每一个IP的每一个最小配置。
 
 从业务上讲，一旦写被限流，那么写将会失败，但是读被限流，依然可以从本地读取数据。
-
- 
-
-后记
-感觉对想在高可用方面有深耕的技术人员来说，通过Diamond入手是个不错的选择，因为Diamond整个客户端+服务端的代码相对简单，但在高可用方面做得比较完备。
-
-本文对高可用架构以及Diamond如何做高可用写了一些自己浅薄的看法，实际上一个高可用的系统，可以采取的做法还有分流、服务降级、熔断等，这块未来将结合具体的中间件谈下自己的理解。
