@@ -18,7 +18,7 @@ struct sdshdr{
 
 ![](https://github.com/cugfy/java-study/blob/master/SDS.png)
 
-我们看上面对于 SDS 数据类型的定义：
+　我们看上面对于 SDS 数据类型的定义：
 
 1. len 保存了SDS保存字符串的长度
 
